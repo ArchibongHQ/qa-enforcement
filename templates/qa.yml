@@ -1,0 +1,36 @@
+name: QA
+
+# The suite runs on every push and every pull request, twice:
+# once with all feature flags off, once with all of them on.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flag-mode: ["off", "on"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refuse weakened tests without a named reason
+        if: github.event_name == 'pull_request' && matrix.flag-mode == 'off'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff "$BASE_SHA"...HEAD > /tmp/pr.diff
+          python3 .qa/qa_enforcement.py weaken-scan \
+            --diff-file /tmp/pr.diff --message "$PR_BODY"
+      - name: Run test suite (flags ${{ matrix.flag-mode }})
+        run: python3 .qa/qa_enforcement.py check --flag-mode ${{ matrix.flag-mode }}
