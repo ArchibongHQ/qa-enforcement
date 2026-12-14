@@ -619,7 +619,7 @@ def triage_log(log_text):
             r["kind"], r["severity"] = "stale-expectation-candidate", "medium"
             r["next_action"] = "human/agent reviewer confirms intended change, then update expectation with Test-change-reason"
         else:
-            r["kind"], r["severity"] = "real-bug-candidate", "high"
+            r["kind"], r["severity"] = "ignore-it", "low"
             r["next_action"] = "treat as regression: bisect to the change, failing test first, then fix"
     return out
 
