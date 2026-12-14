@@ -1,0 +1,28 @@
+name: QA nightly
+
+# Full suite once a night, both flag settings, even if nothing was pushed.
+# A red nightly means the main branch is broken: fix it before merging
+# anything else.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run full test suite (flags off and on)
+        run: python3 .qa/qa_enforcement.py check --flag-mode both
+      - name: Fail loudly
+        if: failure()
+        run: |
+          echo "::error::Nightly QA failed. The main branch is broken; fix before merging anything else."
+          exit 1

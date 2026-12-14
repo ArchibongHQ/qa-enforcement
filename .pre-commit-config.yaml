@@ -1,0 +1,23 @@
+# Pre-commit snippet: fast local checks before a commit is created.
+# If this repo already has a .pre-commit-config.yaml, merge these hooks
+# into it instead of replacing it. Requires: pip install pre-commit,
+# then `pre-commit install`. The hooks themselves need no extra packages.
+repos:
+  - repo: local
+    hooks:
+      - id: qa-weaken-scan
+        name: Refuse weakened tests without a named reason
+        entry: >-
+          sh -c 'git diff --cached > /tmp/staged.diff &&
+          python3 .qa/qa_enforcement.py weaken-scan --diff-file /tmp/staged.diff'
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: qa-affected-tests
+        name: Show tests affected by staged changes
+        entry: >-
+          sh -c 'python3 .qa/qa_enforcement.py affected
+          --changed $(git diff --cached --name-only)'
+        language: system
+        pass_filenames: false
+        always_run: true

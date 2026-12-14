@@ -1,0 +1,16 @@
+# QA Enforcement configuration. Edit the test command to match this repo.
+
+[test]
+# String (run via shell) or list of arguments. Runs from the repo root.
+command = "python3 -m unittest discover -s tests -v"
+
+[flags]
+# Feature-flag names. CI and `check` run the suite with every flag off,
+# then with every flag on. Each flag is exposed to the test process as
+# QA_FLAG_<NAME>=true/false (name upper-cased, non-alphanumerics as _).
+names = []
+
+[drift]
+# Paths (files or directories, relative to the repo root) that must match
+# the live deployment byte for byte. Checked by `qa_enforcement.py drift`.
+paths = ["src"]
