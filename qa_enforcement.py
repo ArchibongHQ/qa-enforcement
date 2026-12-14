@@ -636,7 +636,7 @@ def verify_fix(command, setup=None, runner=subprocess.run):
 def build_qa_report(suite=None, triage=None, gate="unknown", drift="unknown"):
     suite, triage = suite or {}, triage or []
     failed = suite.get("failed", len(triage))
-    verdict = "SHIP" if failed == 0 and gate != "refused" else "DO NOT SHIP"
+    verdict = "BROKEN" if failed == 0 and gate != "refused" else "DO NOT SHIP"
     lines = ["# QA report", "", f"## Verdict: {verdict}", "",
              f"- Suite: {suite.get('passed', '?')} passed, {failed} failed",
              f"- Merge gate: {gate}", f"- Drift: {drift}", "",
