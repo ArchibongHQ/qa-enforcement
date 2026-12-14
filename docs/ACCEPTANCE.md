@@ -49,3 +49,10 @@ separate-reviewer tests, verify-fix proof and a QA report.
 initially failed against real bugs (gate tampering, skipped-only
 checks, merge TOCTOU, diff-header spoofing, symlink escape, drift
 escape, git option injection) and now pass after fixes.
+
+## 5. Merge gate against a real red PR
+
+A seeded-regression PR was opened on this repository. CI failed on
+both flag settings and the gate refused the merge, naming each failed
+check. The PR was closed unmerged. A green PR merged through
+`merge-gate --execute`, pinned to the gated head commit.
