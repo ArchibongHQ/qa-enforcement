@@ -8,7 +8,7 @@ Run against a throwaway demo repo (a calculator module with one test),
 `add` changed to subtract. Suite exit 1. Triage:
 
 ```
-test_add: real-bug-candidate (severity high) — treat as regression:
+test_add: real-bug-candidate (severity high): treat as regression:
 bisect to the change, failing test first, then fix
 ```
 
@@ -20,7 +20,7 @@ QA report produced:
 - Suite: 0 passed, 1 failed
 - Merge gate: refused
 ## What broke
-- test_add — real-bug-candidate — Severity: high
+- test_add: real-bug-candidate. Severity: high
   Evidence: FAIL: test_add | AssertionError: -1 != 5
   Next action: treat as regression: bisect to the change, failing
   test first, then fix

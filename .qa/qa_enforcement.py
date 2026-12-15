@@ -643,7 +643,7 @@ def build_qa_report(suite=None, triage=None, gate="unknown", drift="unknown"):
              "## What broke"]
     if triage:
         for r in triage:
-            lines.append(f"- {r['test']} — {r['kind']} — Severity: {r.get('severity','?')}"
+            lines.append(f"- {r['test']}: {r['kind']}. Severity: {r.get('severity','?')}"
                          f"\n  Evidence: {r.get('evidence','')}"
                          f"\n  Next action: {r.get('next_action','')}")
     else:
@@ -665,7 +665,7 @@ def cmd_triage(args):
     text = Path(args.log).read_text() if args.log else sys.stdin.read()
     rows = triage_log(text)
     for r in rows:
-        print(f"{r['test']}: {r['kind']} (severity {r['severity']}) — {r['next_action']}")
+        print(f"{r['test']}: {r['kind']} (severity {r['severity']}): {r['next_action']}")
     if not rows:
         print("No failures found in log.")
     return 1 if any(r["kind"] == "real-bug-candidate" for r in rows) else 0
