@@ -21,6 +21,6 @@ paths = ["qa_enforcement.py", "templates"]
 # are exempt. Patterns are regular expressions. Default bans the em
 # dash character, named by code point.
 enabled = true
-banned_patterns = ["\\u2014"]
+banned_patterns = ["\\u2014", "\\u2013"]
 paths = []
 exclude = []

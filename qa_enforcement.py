@@ -39,7 +39,7 @@ DEFAULT_CONFIG = {
     # Writing enforcement: banned patterns in prose surfaces only.
     # Default bans the em dash character (named by code point so this
     # file stays clean). Code is exempt; see scan_writing.
-    "writing": {"enabled": True, "banned_patterns": ["\\u2014"],
+    "writing": {"enabled": True, "banned_patterns": ["\\u2014", "\\u2013"],
                 "paths": [], "exclude": []},
 }
 
@@ -595,7 +595,7 @@ def scan_writing(root, patterns=None, paths=None, exclude=None):
     root = Path(root)
     if patterns is None:
         patterns = config_for_root(root)["writing"].get(
-            "banned_patterns", ["\\u2014"])
+            "banned_patterns", ["\\u2014", "\\u2013"])
     compiled = [re.compile(p) for p in patterns]
     exclude = exclude or []
     if paths:

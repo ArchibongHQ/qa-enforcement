@@ -123,7 +123,7 @@ paths = ["src"]  # files or directories that must match the live copy
 
 [writing]
 enabled = true
-banned_patterns = ["\\u2014"]  # regexes; default bans the em dash
+banned_patterns = ["\\u2014", "\\u2013"]  # regexes; default bans the em dash and en dash characters
 paths = []  # empty scans every prose surface
 exclude = []
 ```
