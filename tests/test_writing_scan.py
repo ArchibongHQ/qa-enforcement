@@ -4,6 +4,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import qa_enforcement as qa
 
 EM = chr(0x2014)  # banned character, named only by code point in tests
+EN = chr(0x2013)  # en dash, also banned in prose
 
 
 def tree(files):
@@ -74,6 +75,37 @@ class WritingScanTest(unittest.TestCase):
                                     writing=2)
         self.assertIn("DO NOT SHIP", report)
         self.assertIn("Writing", report)
+
+    def test_en_dash_in_prose_found(self):
+        # Regression: chr(8211) slipped through when only chr(8212)
+        # was banned. A shell grep with a unicode escape also gave a
+        # false zero on real files, so this test writes the actual
+        # character to disk and requires the scan to fail on it.
+        tmp, root = tree({"README.md": f"Range 22:00 {EN} 07:00.\n"})
+        with tmp:
+            findings = qa.scan_writing(root)
+        self.assertEqual(len(findings), 1)
+
+    def test_real_em_dash_character_fails_and_clean_passes(self):
+        tmp, root = tree({"README.md": f"Bad {EM} line.\n"})
+        with tmp:
+            self.assertEqual(len(qa.scan_writing(root)), 1)
+        tmp, root = tree({"README.md": "Clean line, plain words.\n"})
+        with tmp:
+            self.assertEqual(qa.scan_writing(root), [])
+
+    def test_cli_exit_codes(self):
+        import argparse, contextlib, io
+        tmp, root = tree({"README.md": f"Bad {EM} line.\n"})
+        with tmp, contextlib.redirect_stdout(io.StringIO()):
+            code = qa.cmd_writing_scan(
+                argparse.Namespace(root=str(root), paths=None))
+        self.assertEqual(code, 1)
+        tmp, root = tree({"README.md": "Clean.\n"})
+        with tmp, contextlib.redirect_stdout(io.StringIO()):
+            code = qa.cmd_writing_scan(
+                argparse.Namespace(root=str(root), paths=None))
+        self.assertEqual(code, 0)
 
     def test_plan_mentions_writing_scan(self):
         plan = qa.build_test_plan(["README.md"])

@@ -122,7 +122,7 @@ list changed files and flag anything outside, especially shared helpers,
 `utils/`, test files. "Most broke-something-unrelated cases showed up right
 there as a file I didn't expect" [direct Cursor thread above;
 direct: https://getstet.dev/guides/stop-ai-coding-agents-breaking-code.html].
-Acceptance-contract variant: in-scope / out-of-scope / 3–5 acceptance checks at
+Acceptance-contract variant: in-scope / out-of-scope / 3 to 5 acceptance checks at
 top of PR, check diff behaviour against contract before style, cut/split extra
 behaviour [secondary, r/ExperiencedDevs: https://stepgleam.com/guides/review-ai-written-prs-against-an-acceptance-contract].
 
@@ -159,8 +159,8 @@ behaviour [secondary, r/ExperiencedDevs: https://stepgleam.com/guides/review-ai-
   [direct: https://devplace.net/news/d1ff091390d9-how-to-ship-5-000-lines-of-reliable-code-a-day-with-a-multi-agent-architecture].
 
 ### 2.8 Golden-path / golden files: small, human-blessed
-- 5–10 golden-path E2E tests for journeys that must never break (signup, login,
-  core action, pay); Playwright only for 3–4 flows that would hurt, fast
+- 5 to 10 golden-path E2E tests for journeys that must never break (signup, login,
+  core action, pay); Playwright only for 3 to 4 flows that would hurt, fast
   unit/integration on every change, browser check only when diff touches UI
   (slow, token-hungry otherwise) [direct Cursor thread;
   secondary: https://www.raithub.com/blog/regression-testing-ai-edited-code].
