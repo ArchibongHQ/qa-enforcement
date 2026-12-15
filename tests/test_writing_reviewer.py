@@ -17,18 +17,18 @@ CLI assumption, following the existing subcommands in qa_enforcement.py:
 writing-scan takes --root <dir>.
 """
 
-import os
+import os, pathlib
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, os.path.expanduser("~/workspace/qa-enforcement"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import qa_enforcement as qa  # noqa: E402
 
 EM = chr(0x2014)
-QA_PY = os.path.expanduser("~/workspace/qa-enforcement/qa_enforcement.py")
+QA_PY = str(pathlib.Path(__file__).resolve().parent.parent / "qa_enforcement.py")
 
 
 class WritingReviewerBase(unittest.TestCase):
