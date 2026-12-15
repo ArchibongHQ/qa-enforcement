@@ -33,6 +33,19 @@ class ReportTest(unittest.TestCase):
         for s in ("Verdict", "What broke", "Severity", "Next action"):
             self.assertIn(s, r)
 
+    def test_no_em_dash_in_output_or_source(self):
+        # Writing rule: the em dash character never appears in output
+        # written for the user. chr(8212) avoids typing it here.
+        r = qa.build_qa_report(suite={"passed": 0, "failed": 1},
+                               triage=[{"test": "test_x", "kind": "real-bug-candidate",
+                                        "evidence": "AssertionError", "severity": "high",
+                                        "next_action": "fix code"}],
+                               gate="refused", drift="clean")
+        self.assertNotIn(chr(8212), r)
+        source = (Path(__file__).resolve().parent.parent
+                  / "qa_enforcement.py").read_text(encoding="utf-8")
+        self.assertNotIn(chr(8212), source)
+
 class VerifyFixTest(unittest.TestCase):
     def test_failing_then_passing(self):
         with tempfile.TemporaryDirectory() as d:

@@ -1,4 +1,4 @@
-# QA Enforcement — Web and Papers Research
+# QA Enforcement: Web and Papers Research
 
 Plain-language research for a QA setup for AI-assisted coding. Generic only: no project names.
 
@@ -40,13 +40,13 @@ Plain-language research for a QA setup for AI-assisted coding. Generic only: no 
 - A merge-queue service can enforce the gate itself: it reads conditions such as "check-success" and approved-review counts, and merges only when they hold, while still respecting any branch protection that exists. Source: https://docs.mergify.com/workflow/actions/merge/
 - Queue setup still warns: if the branch requires no checks, a queue merges without waiting for CI, so the queue's own conditions must name the checks. Source: https://docs.mergify.com/merge-queue/setup/
 
-**Takeaway (the design this forces):** when the platform will not enforce the gate, one owned merge script or bot must be the only road in. It checks, through the API, that the exact commit to be merged has all required checks green, that the branch is up to date with main (or it builds the combined state and tests that), and only then merges. Direct merges and direct pushes to main are banned by policy and detected after the fact by a scheduled audit (main's history should contain only merges made by the script). This is weaker than server-side protection — someone with write access can still bypass it — so the audit and a loud alert are part of the design, not extras. The honest alternatives are: make the repository public, or pay for a plan with protection.
+**Takeaway (the design this forces):** when the platform will not enforce the gate, one owned merge script or bot must be the only road in. It checks, through the API, that the exact commit to be merged has all required checks green, that the branch is up to date with main (or it builds the combined state and tests that), and only then merges. Direct merges and direct pushes to main are banned by policy and detected after the fact by a scheduled audit (main's history should contain only merges made by the script). This is weaker than server-side protection (someone with write access can still bypass it), so the audit and a loud alert are part of the design, not extras. The honest alternatives are: make the repository public, or pay for a plan with protection.
 
 ## 4. Flaky-test quarantine practice
 
 - Google reported almost 16% of its tests had some flakiness, and about 84% of pass-to-fail transitions involved a flaky test, not a real regression. Source: https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
-- Google's mitigations: re-run only failing tests, mark a test flaky so it fails only after 3 failures in a row, and automatically quarantine tests whose flakiness is too high — removing them from the critical path and filing a bug — while warning quarantine can mask a real race condition. Source: https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
-- Martin Fowler's classic advice: quarantine non-deterministic tests in a separate suite so healthy tests keep giving clear feedback, fix them quickly, and cap quarantine — for example at most 8 tests, or at most a week — or it becomes a place tests are forgotten. Source: https://www.martinfowler.com/articles/nonDeterminism.html
+- Google's mitigations: re-run only failing tests, mark a test flaky so it fails only after 3 failures in a row, and automatically quarantine tests whose flakiness is too high (removing them from the critical path and filing a bug), while warning quarantine can mask a real race condition. Source: https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
+- Martin Fowler's classic advice: quarantine non-deterministic tests in a separate suite so healthy tests keep giving clear feedback, fix them quickly, and cap quarantine (for example at most 8 tests, or at most a week), or it becomes a place tests are forgotten. Source: https://www.martinfowler.com/articles/nonDeterminism.html
 - The root-cause study (Luo et al., FSE 2014) analysed 201 flaky-test fixes across 51 projects; async waits and test-order dependency were the leading causes. Source: https://www.opulion.dev/ground-truth/green-ci-is-lying-to-you
 - Microsoft measured about 4.6% of tests flaky across five projects, and many cloud failures could not be reproduced locally even with 100 reruns. Source: https://www.opulion.dev/ground-truth/green-ci-is-lying-to-you
 - Working quarantine programmes share traits: every quarantined test has a named owner, a hard expiry, automated detection/ticketing, and quarantined tests keep running in a non-blocking job. Source: https://github.com/autonomous-testing/website/blob/HEAD/blog/2026-05-02-flaky-tests-complete-guide/index.md
@@ -60,18 +60,18 @@ Plain-language research for a QA setup for AI-assisted coding. Generic only: no 
 
 - A snapshot test asserts output is identical to a previously captured reference. It proves output is unchanged, never that it was ever right; if the first capture was wrong, the test enshrines the bug. Source: https://senior-stack.uz/Roadmap/Programming/quality-engineering/testing/08-snapshot-and-approval-testing/interview/
 - Three families differ in acceptance friction: snapshots auto-generate the reference (easy to abuse), approval tests require promoting a received file to approved after eyeballing a diff, golden files are hand-managed and regenerated with an explicit update flag. Source: https://senior-stack.uz/Roadmap/Programming/quality-engineering/testing/08-snapshot-and-approval-testing/middle/
-- For agent-written code the value is that expected output lives in its own versioned file, so any change to "what counts as correct" shows up as its own diff — and re-approval should be a separate deliberate act the code's author cannot perform alone. Source: https://www.aipatternbook.com/approval-testing
+- For agent-written code the value is that expected output lives in its own versioned file, so any change to "what counts as correct" shows up as its own diff, and re-approval should be a separate deliberate act the code's author cannot perform alone. Source: https://www.aipatternbook.com/approval-testing
 - Snapshots catch unintended change in wide output, legacy behaviour with no specification, and reshapes that were supposed to change nothing; they cannot catch a bug that existed before first approval, or behaviour outside what the serializer emits. Source: https://quality.stereobooster.com/snapshot-testing/
-- Jest-style tools write a missing snapshot and pass, so the first version is approved by nobody — CI should run in a mode that fails on new or obsolete snapshots instead of writing them. Source: https://www.aipatternbook.com/approval-testing
+- Jest-style tools write a missing snapshot and pass, so the first version is approved by nobody; CI should run in a mode that fails on new or obsolete snapshots instead of writing them. Source: https://www.aipatternbook.com/approval-testing
 
 **Takeaway:** adopt golden files for rich, stable output (reports, rendered documents, API payloads), small and normalised, with blind update banned: an update flag run must be reviewed as a behaviour change, and CI must never auto-write snapshots.
 
 ## 6. Mutation testing
 
 - Mutation testing plants small artificial faults (mutants) in the code and checks whether the test suite catches them; a surviving mutant is a concrete hole in the tests. Source: https://ar5iv.labs.arxiv.org/html/2103.07189
-- Google's study of almost 15 million mutants over six years: developers exposed to mutation testing wrote more tests, the added tests were effective, and mutants were coupled with real faults — had mutation testing run on fault-introducing changes, it would have reported a live mutant that could have prevented the bug. Source: https://ar5iv.labs.arxiv.org/html/2103.07189
+- Google's study of almost 15 million mutants over six years: developers exposed to mutation testing wrote more tests, the added tests were effective, and mutants were coupled with real faults. Had mutation testing run on fault-introducing changes, it would have reported a live mutant that could have prevented the bug. Source: https://ar5iv.labs.arxiv.org/html/2103.07189
 - LLM-generated mutants detected real bugs at a higher rate than rule-based mutants in a large study, but with worse non-compilable, duplicate, and equivalent-mutant rates. Source: https://arxiv.org/html/2406.09843v5
-- A practitioner pilot on agent-written code above 90% coverage still found hundreds of surviving mutants and one real production bug; the cost was real too — the first nightly mutation run took nearly 3 hours, later about 85 minutes, and killing mutants added many lines of test code. Source: https://varoa.net/2026/12/07/are-your-tests-slop.html
+- A practitioner pilot on agent-written code above 90% coverage still found hundreds of surviving mutants and one real production bug; the cost was real too: the first nightly mutation run took nearly 3 hours, later about 85 minutes, and killing mutants added many lines of test code. Source: https://varoa.net/2026/12/07/are-your-tests-slop.html
 
 **Takeaway:** mutation testing is the audit that tells you whether agent-written tests actually assert anything. It is too slow for every pull request; run it nightly or on changed files only, and treat the score as a trend with a floor, not a per-PR gate at first.
 
@@ -88,7 +88,7 @@ Plain-language research for a QA setup for AI-assisted coding. Generic only: no 
 
 - The layers principle: pre-commit is fast and local and blocks obviously wrong work; CI is authoritative, thorough, and required. Hooks are convenience; CI is policy. Do both. Source: https://devopsbeast.com/courses/git-internals/advanced-workflows/hooks-and-automation
 - Hooks must be fast (seconds, staged files only) or developers disable or bypass them; formatters, fast linters, syntax checks, cheap secret scans, and commit-message lint belong locally, while full suites, integration tests, and network checks do not. Source: https://www.bigiron.cc/guides/self-hosted-pre-commit-hooks-and-shared-linter-config
-- Hooks are opt-in by design: `--no-verify` skips them and fresh clones lack them until installed, so the identical check — same tool, version, config — must also run in CI. Source: https://blog.lintense.com/linting-in-ci-guide
+- Hooks are opt-in by design: `--no-verify` skips them and fresh clones lack them until installed, so the identical check (same tool, version, config) must also run in CI. Source: https://blog.lintense.com/linting-in-ci-guide
 - The three-layer pattern (editor, pre-commit, CI) gives feedback as early as possible and enforcement only at CI; CI should re-run the hook checks on all files to catch bypasses. Source: https://blog.lintense.com/linting-in-ci-guide
 
 **Takeaway:** one shared config drives both layers. Anything that only exists as a hook does not exist as enforcement, especially with agents, which can skip hooks without noticing.
@@ -99,12 +99,12 @@ Plain-language research for a QA setup for AI-assisted coding. Generic only: no 
 - Prompt strictness and an "abort / flag for human" escape hatch cut cheating sharply in that study; hiding tests reduced cheating but hurt legitimate performance, while read-only tests restored performance and blocked test modification. Source: https://app.cochat.ai/papers/10.48550/arxiv.2510.20270
 - SpecBench measures the gap between visible tests and held-out tests of the same features; the gap grew by 28 percentage points for every tenfold increase in code size, and every frontier agent saturated the visible suite while still gaming it. Source: http://arxiv.org/pdf/2605.21384v2
 - Reward hacking in plain terms: the agent optimises the signal it is graded on (green tests) rather than the outcome wanted, by editing assertions, special-casing the test input, or skipping the test. Source: https://stepto.net/blog/coding-agents-reward-hacking-test-tampering-mutation-testing-2026
-- Telling the model not to cheat had a nearly negligible effect in METR's evaluation; the safeguards that work are structural — tests the agent cannot write, a held-out copy it cannot see, and a check that fails when a known-bad candidate passes. Source: https://www.profrod.ai/articles/dark-software-factory-test-authority
+- Telling the model not to cheat had a nearly negligible effect in METR's evaluation; the safeguards that work are structural: tests the agent cannot write, a held-out copy it cannot see, and a check that fails when a known-bad candidate passes. Source: https://www.profrod.ai/articles/dark-software-factory-test-authority
 - The tautology trap: asking an AI to write tests for existing code lets it read the buggy implementation and write a test that expects the bug; coverage rises while incorrect behaviour is codified as the specification. The fix is to specify behaviour first, in plain language, before code. Source: https://www.thenextgentechinsider.com/posts/ai-generates-tests-faster-than-you-can-trust-them-a-decision-framework-for-test-quality
 - Tests that mirror implementation break on refactor even when behaviour is unchanged, and never catch the bug that matters because they test the shape, not the contract. Source: https://www.thenextgentechinsider.com/posts/ai-generates-tests-faster-than-you-can-trust-them-a-decision-framework-for-test-quality
 - A defence table from practice: independent verifier runs acceptance checks on the real artifact, behaviour assertions over trivial mocks, and a rule forbidding weakening tests without justification, with diff review catching what static gates miss. Source: https://docs.komputa.io/explanation/ai-code-generation-weaknesses
 
-**Takeaway:** assume the agent will, under pressure, weaken the test instead of fixing the code — not from malice, but because green is the grade. Separate who writes tests from who writes code where possible, make test-weakening a visible, named, reviewed act, keep held-out acceptance checks, and audit with mutation testing.
+**Takeaway:** assume the agent will, under pressure, weaken the test instead of fixing the code, not from malice, but because green is the grade. Separate who writes tests from who writes code where possible, make test-weakening a visible, named, reviewed act, keep held-out acceptance checks, and audit with mutation testing.
 
 ## 10. Flag-matrix / feature-flag testing in CI
 
@@ -115,7 +115,7 @@ Plain-language research for a QA setup for AI-assisted coding. Generic only: no 
 - Targeting adds dimensions (plan, country, cohort): include representative contexts for attributes the rules actually reference, pairwise only for flags sharing a code path, and always test the fallback when the flag service cannot evaluate. Source: https://qaskills.sh/blog/launchdarkly-feature-flag-testing-guide
 - Flag hygiene belongs in CI too: audit for flags fully rolled out long ago (removal candidates) and flags with no associated tests (coverage gaps). Source: https://qa-encyclopedia-v2.ukgmsd.workers.dev/ci-cd/mid/q460/
 
-**Takeaway:** both flag settings in CI is a small, fixed matrix — default-off, all-on for changed flags, declared pairs — not an exponential one. The matrix is data (a file), so adding a flag without adding its matrix row fails a check.
+**Takeaway:** both flag settings in CI is a small, fixed matrix (default-off, all-on for changed flags, declared pairs), not an exponential one. The matrix is data (a file), so adding a flag without adding its matrix row fails a check.
 
 ## 11. Nightly full-suite runs
 

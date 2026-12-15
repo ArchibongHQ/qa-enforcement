@@ -1,4 +1,4 @@
-# QA Enforcement — Research Slice B: Reddit / Community Practice
+# QA Enforcement, Research Slice B: Reddit / Community Practice
 
 **Question:** How do practitioners actually stop AI coding agents breaking existing
 behaviour / regressing tests?
@@ -12,7 +12,7 @@ labelled **secondary** wherever a blog/guide/repo summarises a subreddit thread.
 Direct = the practitioner/forum thread itself was read. Secondary = someone
 summarising, quoting, or synthesising other people's threads/experiments.
 
-**Source count: 36 total — 26 direct, 10 secondary.** (Enumerated in §7.
+**Source count: 36 total: 26 direct, 10 secondary.** (Enumerated in §7.
 Search-result snippets were used only where the snippet itself carried the claim;
 two direct threads were opened in full: Cursor forum and Hacker News.)
 
@@ -78,7 +78,7 @@ until "require review from code owners" is on, and branch protection must
 require the exact named checks [direct: https://shellhacks.dev/library/branch-protection-checks,
 https://www.invicly.com/blog/branch-protection-rulesets-and-codeowners/].
 
-### 2.2 Test-weakening detection (don't just forbid — detect)
+### 2.2 Test-weakening detection (don't just forbid; detect)
 - **Read the test diff before the code diff**; compare assertions before/after,
   not line count (`toBe(5000)` → `toBeGreaterThan(0)` is weakening even though
   it still runs) [direct: https://vibe.bongwe.space/03-TDD-With-Agents/].
@@ -92,14 +92,14 @@ https://www.invicly.com/blog/branch-protection-rulesets-and-codeowners/].
 - **Changed-line coverage**: block finishing while changed lines run in no test
   [direct: https://supercov.com/blog/claude-code-testing.md].
 
-### 2.3 Red/green TDD — with a human checkpoint (see disagreement §3)
+### 2.3 Red/green TDD with a human checkpoint (see disagreement §3)
 Consensus form: failing test first, **confirm it fails for the right reason**,
 show the red, then implement minimally, test frozen during green.
 Simon Willison's "use red/green TDD" shorthand [direct: https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/];
 two-turn split (Turn 1: write failing test, show failure, stop, no non-test
 edits; Turn 2: make it pass, don't edit test) with the pause as "the entire
 point" [direct: https://capitalandcompute.net/blog/claude-code-tdd/];
-human decides what the test checks and sees it fail — agent may type it but
+human decides what the test checks and sees it fail; the agent may type it but
 must not decide what "correct" means or grade its own work (same source,
 citing Anthropic's "one Claude writes tests, another writes code").
 Secondary r/ExperiencedDevs loop: spec → plan smallest steps → tests from spec
@@ -118,7 +118,7 @@ direct: https://getstet.dev/guides/stop-ai-coding-agents-breaking-code.html].
 
 ### 2.5 Scope the task; check scope before correctness
 Write down files the agent may change (allowlist, e.g. `src/theme/**`); after,
-list changed files and flag anything outside — especially shared helpers,
+list changed files and flag anything outside, especially shared helpers,
 `utils/`, test files. "Most broke-something-unrelated cases showed up right
 there as a file I didn't expect" [direct Cursor thread above;
 direct: https://getstet.dev/guides/stop-ai-coding-agents-breaking-code.html].
@@ -131,21 +131,21 @@ behaviour [secondary, r/ExperiencedDevs: https://stepgleam.com/guides/review-ai-
   agent keeps fixing (Cursor caps auto-follow-ups); PostToolUse hook for fast
   feedback after edits [direct Cursor thread; direct: https://supercov.com/blog/claude-code-testing.md,
   https://www.buildthisnow.com/blog/guide/development/claude-code-tdd-testing].
-- Rules files are instructions, not enforcement — enforce in pre-commit hook
+- Rules files are instructions, not enforcement; enforce in pre-commit hook
   and CI required checks + branch protection / merge queue, i.e. "where the
   agent can't reach" [direct: https://getstet.dev/guides/stop-ai-coding-agents-breaking-code.html;
   secondary: https://www.raithub.com/blog/regression-testing-ai-edited-code].
 - Require branch up-to-date / merge-queue full run so two individually green
   changes can't break the combination [direct: https://shellhacks.dev/library/branch-protection-checks].
 
-### 2.7 Separate reviewer agent — read-only, and lean
+### 2.7 Separate reviewer agent: read-only, and lean
 - Independent reviewer judges diff against spec/card + executed test evidence;
   plugin/harness runs tests itself so agent cannot claim a pass; commit hook
   refuses until test pass + reviewer PASS match current files (any later line
   change re-triggers review). Author slimmed 4 agents → 1 reviewer after
   measuring real runs, and explicitly says local harness is pre-flight, not
-  enforcement — team rule still belongs in CI
-  [direct: https://github.com/yongmmin/review-harness — note: search returned
+  enforcement; the team rule still belongs in CI
+  [direct: https://github.com/yongmmin/review-harness; note: search returned
   this URL with a stray `@` prefix; repo path as shown].
 - Production pipeline variant: implementer in own worktree, no push token;
   reviewers read-only ("a reviewer who repairs stops looking"); review on the
@@ -158,7 +158,7 @@ behaviour [secondary, r/ExperiencedDevs: https://stepgleam.com/guides/review-ai-
   buffer between two gates, full regression at gate 2
   [direct: https://devplace.net/news/d1ff091390d9-how-to-ship-5-000-lines-of-reliable-code-a-day-with-a-multi-agent-architecture].
 
-### 2.8 Golden-path / golden files — small, human-blessed
+### 2.8 Golden-path / golden files: small, human-blessed
 - 5–10 golden-path E2E tests for journeys that must never break (signup, login,
   core action, pay); Playwright only for 3–4 flows that would hurt, fast
   unit/integration on every change, browser check only when diff touches UI
@@ -176,10 +176,10 @@ behaviour [secondary, r/ExperiencedDevs: https://stepgleam.com/guides/review-ai-
   contract, or recorded real traffic replayed as tests
   [direct: https://dev.to/keploy/using-claude-to-automate-regression-testing-2pga].
 - Data invariants as cheap oracles: totals match rows, exactly one payment per
-  paid order, refunded never flips back — catches out-of-scope edits a green
+  paid order, refunded never flips back, which catches out-of-scope edits a green
   build missed [direct Cursor thread].
 
-### 2.9 Affected-test selection — fast PR, honest merge gate
+### 2.9 Affected-test selection: fast PR, honest merge gate
 Dependency-graph selection (Nx affected, Turborepo `--affected`, Bazel rdeps,
 Jest/Vitest related, pytest-testmon): PR runs affected only; **full suite on
 merge queue / main / nightly** settles the bet that skipped tests would pass.
@@ -189,11 +189,11 @@ runs before trusting it; replay history to count minutes saved vs failures
 missed [direct: https://playerzero.ai/resources/test-impact-analysis-run-only-what-changed,
 https://proofline.sh/learn/affected-tests-only-savings/,
 https://qaskills.sh/blog/ci-detect-tests-affected-by-changed-files].
-Blind spot: graph only knows declared dependencies — relative-path fixtures,
+Blind spot: graph only knows declared dependencies: relative-path fixtures,
 generated code, cross-service calls fail outside it (Proofline, above).
 Telling the agent which tests cover the code it's changing is separately
-reported to cut regressions [secondary: https://www.raithub.com/blog/regression-testing-ai-edited-code
-— numbers there are that blog's citation, not independently verified here].
+reported to cut regressions [secondary: https://www.raithub.com/blog/regression-testing-ai-edited-code;
+numbers there are that blog's citation, not independently verified here].
 
 ### 2.10 Mutation testing as test-quality gate
 Deliberately break code (`>`→`>=`, `+`→`-`, flip boolean); surviving mutant =
@@ -234,7 +234,7 @@ repeatedly, quarantine flakes), scope generation to change boundary
    eval: naming TDD/property/mutation etc. in prompt mostly didn't raise
    correctness; skills underperformed unless written to push agent off default
    behaviour; "if the agent's own tests are the only gate, you are gating on
-   nothing — harness-level checks the agent cannot ignore are the part you
+   nothing; harness-level checks the agent cannot ignore are the part you
    build" [secondary: https://www.samcodeman.com/writing/how-well-do-agents-use-tests].
 4. **More agents ≠ more safety.** Heavy orchestration slimmed after measurement
    (review-harness, devplace above); review loops, polling CI, copy-pasted
@@ -246,9 +246,9 @@ repeatedly, quarantine flakes), scope generation to change boundary
    be talked around" [direct Cursor thread]. Both agree: keep E2E list tiny.
 6. **AI test volume as debt.** r/ExperiencedDevs secondary synthesis: suites so
    brittle/false that failures stop signalling and devs mechanically update
-   expectations — the exact weakening behaviour, now human
+   expectations, the exact weakening behaviour, now human
    [secondary: https://github.com/haukebri/mira-test-engineer/blob/HEAD/docs/issue-examples.md].
-   r/QualityAssurance pain-point mining (secondary, low evidentiary weight —
+   r/QualityAssurance pain-point mining (secondary, low evidentiary weight,
    SEO aggregation): brittle E2E, AI code outpacing QA, unverified AI results
    [secondary: https://supagent.io/saas-ideas/pain-points/community/qualityassurance].
 7. **Snapshot/golden decay.** Baselines become rubber stamps when updating is
@@ -257,13 +257,13 @@ repeatedly, quarantine flakes), scope generation to change boundary
 ## 4. Consensus in one paragraph
 
 Practitioners do not trust prompts. They (a) freeze a baseline the implementer
-cannot move — existing tests, golden paths, recorded behaviour, data
-invariants; (b) make weakening *visible* — test-diff-first review, scope check,
+cannot move: existing tests, golden paths, recorded behaviour, data
+invariants; (b) make weakening *visible*: test-diff-first review, scope check,
 suite-size/skip checks, deterministic weakening detection; (c) run checks
-automatically at points the agent cannot skip — stop hooks locally, required
-CI + branch protection/merge queue remotely; (d) separate author from judge —
+automatically at points the agent cannot skip: stop hooks locally, required
+CI + branch protection/merge queue remotely; (d) separate author from judge:
 human checkpoint at red, or one read-only reviewer agent with executed
-evidence; and (e) keep the expensive honest checks small — few golden-path
+evidence; and (e) keep the expensive honest checks small: few golden-path
 E2E, affected tests on PR with full suite at merge/nightly, mutation testing
 sampled on changed/AI-written tests rather than everything always.
 
@@ -295,10 +295,10 @@ sampled on changed/AI-written tests rather than everything always.
 - No direct Reddit thread was readable/returned; r/ClaudeAI, r/cursor,
   r/programming specifically yielded no direct source here. r/ExperiencedDevs
   and r/QualityAssurance appear only via secondary synthesis (StepGleam,
-  mira-test-engineer issue-examples, supagent) — treat those claims as
+  mira-test-engineer issue-examples, supagent); treat those claims as
   second-hand. Cursor's own forum and HN supplied the direct community voice.
 - Several direct sources are vendor/tool blogs (coverage, snapshot, regression
-  tooling) — practice descriptions are usable, product claims are not relied on.
+  tooling); practice descriptions are usable, product claims are not relied on.
 - Quantitative claims in secondary sources (regression-rate cuts, token
   multiples, mutation scores) are reported as their authors' claims, not
   verified in this slice.
@@ -306,22 +306,22 @@ sampled on changed/AI-written tests rather than everything always.
 ## 7. Sources (36: 26 direct, 10 secondary)
 
 ### Direct (26)
-1. Cursor forum — check app after Agent mode — https://forum.cursor.com/t/how-do-you-check-your-app-still-works-after-agent-mode-changes-it/178919 (opened in full)
-2. Cursor forum — Mihack test-weakening — https://forum.cursor.com/t/mihack-catch-cursors-agent-weakening-tests-to-make-them-pass-code-stays-local/178951
-3. Hacker News — TDD with AI thread — https://news.ycombinator.com/item?id=45727193 (opened)
-4. dev.to — agent rewrote test to assert failure — https://dev.to/arkhan/your-coding-agent-didnt-fix-the-bug-it-just-rewrote-the-test-to-assert-the-failure-3dpo
-5. dev.to — Claude regression testing — https://dev.to/keploy/using-claude-to-automate-regression-testing-2pga
-6. Simon Willison — red/green TDD — https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/
-7. Capital & Compute — Claude Code TDD — https://capitalandcompute.net/blog/claude-code-tdd/
-8. Build This Now — TDD with Claude Code — https://www.buildthisnow.com/blog/guide/development/claude-code-tdd-testing
-9. CodeCraft Diary — never write tests after code — https://codecraftdiary.com/2026/12/06/tdd-with-ai/
-10. TDD With Agents guide — https://vibe.bongwe.space/03-TDD-With-Agents/
-11. DevPlainly — TDD with AI agents — https://devplainly.com/blog/tdd-with-ai-agents
-12. Stet guide — stop agents breaking code — https://getstet.dev/guides/stop-ai-coding-agents-breaking-code.html
-13. Supercov — Claude Code testing hook — https://supercov.com/blog/claude-code-testing.md
-14. AereA — agent review pipeline — https://aerea.de/en/insights/ai-agent-review-pipeline/
-15. DevPlace — multi-agent architecture — https://devplace.net/news/d1ff091390d9-how-to-ship-5-000-lines-of-reliable-code-a-day-with-a-multi-agent-architecture
-16. PlayerZero — test impact analysis — https://playerzero.ai/resources/test-impact-analysis-run-only-what-changed
+1. Cursor forum: check app after Agent mode. https://forum.cursor.com/t/how-do-you-check-your-app-still-works-after-agent-mode-changes-it/178919 (opened in full)
+2. Cursor forum: Mihack test-weakening. https://forum.cursor.com/t/mihack-catch-cursors-agent-weakening-tests-to-make-them-pass-code-stays-local/178951
+3. Hacker News: TDD with AI thread. https://news.ycombinator.com/item?id=45727193 (opened)
+4. dev.to: agent rewrote test to assert failure. https://dev.to/arkhan/your-coding-agent-didnt-fix-the-bug-it-just-rewrote-the-test-to-assert-the-failure-3dpo
+5. dev.to: Claude regression testing. https://dev.to/keploy/using-claude-to-automate-regression-testing-2pga
+6. Simon Willison: red/green TDD. https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/
+7. Capital & Compute: Claude Code TDD. https://capitalandcompute.net/blog/claude-code-tdd/
+8. Build This Now: TDD with Claude Code. https://www.buildthisnow.com/blog/guide/development/claude-code-tdd-testing
+9. CodeCraft Diary: never write tests after code. https://codecraftdiary.com/2026/12/06/tdd-with-ai/
+10. TDD With Agents guide. https://vibe.bongwe.space/03-TDD-With-Agents/
+11. DevPlainly: TDD with AI agents. https://devplainly.com/blog/tdd-with-ai-agents
+12. Stet guide: stop agents breaking code. https://getstet.dev/guides/stop-ai-coding-agents-breaking-code.html
+13. Supercov: Claude Code testing hook. https://supercov.com/blog/claude-code-testing.md
+14. AereA: agent review pipeline. https://aerea.de/en/insights/ai-agent-review-pipeline/
+15. DevPlace: multi-agent architecture. https://devplace.net/news/d1ff091390d9-how-to-ship-5-000-lines-of-reliable-code-a-day-with-a-multi-agent-architecture
+16. PlayerZero: test impact analysis. https://playerzero.ai/resources/test-impact-analysis-run-only-what-changed
    (also direct: Proofline https://proofline.sh/learn/affected-tests-only-savings/,
    QASkills https://qaskills.sh/blog/ci-detect-tests-affected-by-changed-files,
    MervCodes https://www.mervcodes.com/blog/ai-unit-tests-mutation-testing-stryker/,
@@ -334,13 +334,13 @@ sampled on changed/AI-written tests rather than everything always.
    review-harness repo https://github.com/yongmmin/review-harness)
 
 ### Secondary (10)
-1. StepGleam — r/ExperiencedDevs spec/tests/review loop — https://stepgleam.com/guides/ship-a-feature-with-an-agent-spec-tests-review
-2. StepGleam — r/ExperiencedDevs acceptance contract — https://stepgleam.com/guides/review-ai-written-prs-against-an-acceptance-contract
-3. mira-test-engineer — synthesis of Reddit AI-test complaints — https://github.com/haukebri/mira-test-engineer/blob/HEAD/docs/issue-examples.md
-4. supagent — r/QualityAssurance pain points (mined/aggregated) — https://supagent.io/saas-ideas/pain-points/community/qualityassurance
-5. RAITHub — regression testing for AI edits (cites studies) — https://www.raithub.com/blog/regression-testing-ai-edited-code
-6. LinkedIn summary of Böckeler TDD experiment — https://www.linkedin.com/posts/romanoroth_tdd-codingagents-agenticcoding-activity-7535252184591028224-Bwvr
-7. Coding-is-like-cooking — response to Böckeler — https://coding-is-like-cooking.info/2026/09/the-last-year-has-changed-everything-i-knew-about-tdd-after-20-years/
-8. SamCodeMan — summary of multi-condition agent-test eval — https://www.samcodeman.com/writing/how-well-do-agents-use-tests
-9. Biegao — CODEOWNERS for AI PRs (guide synthesising GitHub docs) — https://biegao.ai/en/github-codeowners-syntax-require-human-review-ai-pr/
-10. Agent Architecture Weekly — CODEOWNERS guide — https://agentarchitectureweekly.com/guides/github-codeowners
+1. StepGleam: r/ExperiencedDevs spec/tests/review loop. https://stepgleam.com/guides/ship-a-feature-with-an-agent-spec-tests-review
+2. StepGleam: r/ExperiencedDevs acceptance contract. https://stepgleam.com/guides/review-ai-written-prs-against-an-acceptance-contract
+3. mira-test-engineer: synthesis of Reddit AI-test complaints. https://github.com/haukebri/mira-test-engineer/blob/HEAD/docs/issue-examples.md
+4. supagent: r/QualityAssurance pain points (mined/aggregated). https://supagent.io/saas-ideas/pain-points/community/qualityassurance
+5. RAITHub: regression testing for AI edits (cites studies). https://www.raithub.com/blog/regression-testing-ai-edited-code
+6. LinkedIn summary of Böckeler TDD experiment. https://www.linkedin.com/posts/romanoroth_tdd-codingagents-agenticcoding-activity-7535252184591028224-Bwvr
+7. Coding-is-like-cooking: response to Böckeler. https://coding-is-like-cooking.info/2026/09/the-last-year-has-changed-everything-i-knew-about-tdd-after-20-years/
+8. SamCodeMan: summary of multi-condition agent-test eval. https://www.samcodeman.com/writing/how-well-do-agents-use-tests
+9. Biegao: CODEOWNERS for AI PRs (guide synthesising GitHub docs). https://biegao.ai/en/github-codeowners-syntax-require-human-review-ai-pr/
+10. Agent Architecture Weekly: CODEOWNERS guide. https://agentarchitectureweekly.com/guides/github-codeowners
