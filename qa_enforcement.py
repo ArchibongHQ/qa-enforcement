@@ -36,6 +36,11 @@ DEFAULT_CONFIG = {
     "test": {"command": "python3 -m unittest discover -s tests -v"},
     "flags": {"names": []},
     "drift": {"paths": []},
+    # Writing enforcement: banned patterns in prose surfaces only.
+    # Default bans the em dash character (named by code point so this
+    # file stays clean). Code is exempt; see scan_writing.
+    "writing": {"enabled": True, "banned_patterns": ["\\u2014"],
+                "paths": [], "exclude": []},
 }
 
 SKIP_DIRS = {".git", ".hg", ".svn", "__pycache__", ".qa", ".venv", "venv",
@@ -523,6 +528,130 @@ def cmd_weaken_scan(args):
     return 1
 
 
+# ---------------------------------------------------------- writing-scan
+# Prose surfaces only: README, docs, markdown, text, HTML copy,
+# templates, cover-letter and application text. Code files, code
+# blocks, inline code, HTML script/style/pre/code, string literals in
+# code, test files, and fixtures that intentionally hold the banned
+# character for gate tests are all exempt.
+
+PROSE_SUFFIXES = {".md", ".markdown", ".mdx", ".txt", ".text", ".rst",
+                  ".html", ".htm"}
+PROSE_NAMES = {"README", "CHANGELOG", "CONTRIBUTING", "LICENSE",
+               "NOTICE", "AUTHORS"}
+FIXTURE_DIRS = {"fixtures", "fixture", "testdata", "test_data",
+                "__fixtures__"}
+HTML_EXEMPT = re.compile(
+    r"<(script|style|pre|code)\b[^>]*>.*?</\1\s*>",
+    re.IGNORECASE | re.DOTALL)
+INLINE_CODE = re.compile(r"(`+)(.+?)\1", re.DOTALL)
+
+
+def _is_prose(rel):
+    path = Path(rel)
+    if set(path.parts) & FIXTURE_DIRS:
+        return False
+    if _is_test_path(rel):
+        return False
+    stem = path.stem.lower()
+    if stem.startswith("test_") or stem.endswith("_test"):
+        return False
+    if path.suffix.lower() in PROSE_SUFFIXES:
+        return True
+    return path.name.split(".")[0].upper() in PROSE_NAMES and not path.suffix
+
+
+def _prose_lines(rel, text):
+    """Yield (line_number, prose_text) with code removed. Line numbers
+    stay true to the file so findings point at the real line."""
+    suffix = Path(rel).suffix.lower()
+    if suffix in (".html", ".htm"):
+        # Blank exempt blocks, keep newlines so line numbers hold.
+        text = HTML_EXEMPT.sub(
+            lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+        for number, line in enumerate(text.splitlines(), 1):
+            yield number, line
+        return
+    in_fence = False
+    fence = None
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.lstrip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            marker = stripped[:3]
+            if not in_fence:
+                in_fence, fence = True, marker
+            elif marker == fence:
+                in_fence, fence = False, None
+            continue
+        if in_fence:
+            continue
+        yield number, INLINE_CODE.sub(" ", line)
+
+
+def scan_writing(root, patterns=None, paths=None, exclude=None):
+    """Scan prose surfaces under root for banned patterns (regexes).
+    Returns [{file, line, pattern, excerpt}]. Excerpt has the banned
+    match replaced so reports never reprint it."""
+    root = Path(root)
+    if patterns is None:
+        patterns = config_for_root(root)["writing"].get(
+            "banned_patterns", ["\\u2014"])
+    compiled = [re.compile(p) for p in patterns]
+    exclude = exclude or []
+    if paths:
+        candidates = []
+        for rel in paths:
+            candidates.extend(_tree_files(root, rel))
+    else:
+        candidates = sorted(
+            p.relative_to(root).as_posix()
+            for p in root.rglob("*")
+            if p.is_file() and not p.is_symlink()
+            and not (set(p.relative_to(root).parts) & SKIP_DIRS))
+    findings = []
+    for rel in sorted(set(candidates)):
+        if not _is_prose(rel):
+            continue
+        if any(rel == ex or rel.startswith(ex.rstrip("/") + "/")
+               for ex in exclude):
+            continue
+        try:
+            text = (root / rel).read_text(errors="strict")
+        except (OSError, UnicodeDecodeError):
+            continue  # binary or unreadable: not prose we can judge
+        for number, line in _prose_lines(rel, text):
+            for pattern in compiled:
+                match = pattern.search(line)
+                if match:
+                    excerpt = pattern.sub("[banned]", line.strip())[:120]
+                    findings.append({"file": rel, "line": number,
+                                     "pattern": pattern.pattern,
+                                     "excerpt": excerpt})
+    return findings
+
+
+def cmd_writing_scan(args):
+    root = Path(args.root)
+    config = config_for_root(root)["writing"]
+    if not config.get("enabled", True):
+        print("writing-scan: disabled in qa.toml [writing].")
+        return 0
+    findings = scan_writing(
+        root,
+        patterns=config.get("banned_patterns"),
+        paths=args.paths or config.get("paths") or None,
+        exclude=config.get("exclude"))
+    if not findings:
+        print("writing-scan: prose clean, banned pattern count zero.")
+        return 0
+    print(f"writing-scan: {len(findings)} banned pattern(s) in prose. "
+          "Refused. Fix each line, then re-run:")
+    for finding in findings:
+        print(f"  {finding['file']}:{finding['line']}: "
+              f"{finding['excerpt']}")
+    return 1
+
+
 # ----------------------------------------------------------------- check
 
 def flag_env(names, mode):
@@ -559,7 +688,21 @@ def run_check(root, flag_mode="both", runner=subprocess.run):
 
 
 def cmd_check(args):
-    return run_check(args.root, flag_mode=args.flag_mode)
+    result = run_check(args.root, flag_mode=args.flag_mode)
+    config = config_for_root(args.root)["writing"]
+    if config.get("enabled", True):
+        findings = scan_writing(args.root,
+                                patterns=config.get("banned_patterns"),
+                                paths=config.get("paths") or None,
+                                exclude=config.get("exclude"))
+        if findings:
+            print(f"writing-scan: {len(findings)} banned pattern(s) in prose:")
+            for f in findings:
+                print(f"  {f['file']}:{f['line']}: {f['excerpt']}")
+            result = 1
+        else:
+            print("writing-scan: prose clean.")
+    return result
 
 
 # ------------------------------------------------------------- QA role
@@ -587,6 +730,7 @@ def build_test_plan(changed, test_map=None):
     lines += ["", "## Always",
               "- Full suite, flags off and flags on, before merge",
               "- weaken-scan on the diff",
+              "- writing-scan on prose surfaces (banned patterns, code exempt)",
               "- Baseline comparison: only new failures count against this change"]
     if risky:
         lines += ["", "## High-risk additions",
@@ -633,13 +777,14 @@ def verify_fix(command, setup=None, runner=subprocess.run):
             "passed_after": after.returncode == 0,
             "before_exit": before.returncode, "after_exit": after.returncode}
 
-def build_qa_report(suite=None, triage=None, gate="unknown", drift="unknown"):
+def build_qa_report(suite=None, triage=None, gate="unknown", drift="unknown", writing=0):
     suite, triage = suite or {}, triage or []
     failed = suite.get("failed", len(triage))
-    verdict = "SHIP" if failed == 0 and gate != "refused" else "DO NOT SHIP"
+    verdict = "SHIP" if failed == 0 and gate != "refused" and not writing else "DO NOT SHIP"
     lines = ["# QA report", "", f"## Verdict: {verdict}", "",
              f"- Suite: {suite.get('passed', '?')} passed, {failed} failed",
-             f"- Merge gate: {gate}", f"- Drift: {drift}", "",
+             f"- Merge gate: {gate}", f"- Drift: {drift}",
+             f"- Writing: {writing} banned pattern(s) in prose", "",
              "## What broke"]
     if triage:
         for r in triage:
@@ -673,7 +818,16 @@ def cmd_triage(args):
 def cmd_report(args):
     triage = triage_log(Path(args.log).read_text()) if args.log else []
     suite = {"passed": args.passed, "failed": args.failed} if args.failed is not None else {}
-    text = build_qa_report(suite, triage, gate=args.gate, drift=args.drift)
+    writing = args.writing
+    if writing is None and args.root:
+        cfg = config_for_root(args.root)["writing"]
+        writing = len(scan_writing(args.root,
+                                   patterns=cfg.get("banned_patterns"),
+                                   paths=cfg.get("paths") or None,
+                                   exclude=cfg.get("exclude"))) \
+            if cfg.get("enabled", True) else 0
+    text = build_qa_report(suite, triage, gate=args.gate, drift=args.drift,
+                           writing=writing or 0)
     if args.out:
         Path(args.out).write_text(text)
     print(text, end="")
@@ -748,6 +902,13 @@ def build_parser():
     p.add_argument("--flag-mode", choices=["both", "off", "on"], default="both")
     p.set_defaults(func=cmd_check)
 
+    p = sub.add_parser("writing-scan",
+                       help="refuse banned patterns in prose surfaces, code exempt")
+    p.add_argument("--root", default=".")
+    p.add_argument("--paths", nargs="+",
+                   help="limit scan to these files or directories")
+    p.set_defaults(func=cmd_writing_scan)
+
     p = sub.add_parser("plan", help="risk-based QA test plan from changed files")
     p.add_argument("--root", default=".")
     p.add_argument("--changed", nargs="+", required=True)
@@ -763,6 +924,9 @@ def build_parser():
     p.add_argument("--failed", type=int)
     p.add_argument("--gate", default="unknown")
     p.add_argument("--drift", default="unknown")
+    p.add_argument("--writing", type=int,
+                   help="banned prose pattern count; default scans --root")
+    p.add_argument("--root", help="scan this root for writing findings")
     p.add_argument("--out")
     p.set_defaults(func=cmd_report)
 
