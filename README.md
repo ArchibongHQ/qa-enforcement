@@ -36,6 +36,14 @@ of mechanical rules that hold no matter who or what wrote the change:
 - **Never weaken tests to get green.** Deleting, skipping, xfailing or
   loosening a test requires a named reason in the pull request body,
   `Test-change-reason: <why>`, and CI refuses the change without one.
+- **Writing is enforced like code.** `writing-scan` refuses banned
+  patterns in prose surfaces (README, docs, markdown, text, HTML copy,
+  templates, letters) with file and line. Default ban: the em dash
+  character. Code, code blocks, string literals where needed, and
+  test fixtures for the gate itself are exempt. Patterns, paths, and
+  exclusions are configurable in `qa.toml`. It runs in CI, in
+  pre-commit, inside `check`, and blocks ship in `report`, so a pull
+  request that adds a banned pattern to prose cannot merge green.
 - **Live must match the repo.** A drift check compares the deployed copy
   against the repository, file hash by file hash, so "merged" and "live"
   cannot silently disagree.
@@ -96,6 +104,7 @@ fails, and `2` on usage or I/O errors.
 | `drift --live DIR --repo .` | Compare the `[drift]` paths in `qa.toml` between the live copy and the repo by content hash; exit 1 on differing, missing or extra files. |
 | `test-map [--root .]` | Write `qa-test-map.json`: which test files import or are named for which source modules (Python AST import scan, filename-convention fallback). |
 | `affected --changed FILE...` | List tests impacted by the changed files. A changed test affects itself; an unmapped file conservatively affects every test. |
+| `writing-scan [--root .] [--paths FILE...]` | Refuse banned patterns (default: em dash) in prose surfaces only; code, code blocks, HTML script/pre/code, test files and fixtures exempt. Exit 1 with file and line. |
 | `weaken-scan [--diff-file F \| --base REF] [--message TEXT]` | Fail if a diff deletes a test file, removes a test or assertion, loosens an assertion, or adds a skip/xfail marker, unless the PR body or commit message contains `Test-change-reason: <why>`. |
 
 ## Configuration
@@ -111,6 +120,12 @@ names = ["new_checkout"]  # exposed as QA_FLAG_NEW_CHECKOUT=true/false
 
 [drift]
 paths = ["src"]  # files or directories that must match the live copy
+
+[writing]
+enabled = true
+banned_patterns = ["\\u2014"]  # regexes; default bans the em dash
+paths = []  # empty scans every prose surface
+exclude = []
 ```
 
 ## Development
@@ -163,7 +178,8 @@ This is not a checklist pack. It performs the QA role end to end:
 `plan` (risk-based test plan from the diff), `affected` + full suite +
 flag matrix (regression hunt), `triage` (real bug vs flaky vs stale
 expectation, with evidence), `weaken-scan` (test-quality review),
-`verify-fix` (failing-then-passing proof), `merge-gate` (merge only
+`verify-fix` (failing-then-passing proof), `writing-scan` (prose
+banned-pattern gate, code exempt), `merge-gate` (merge only
 on green, pinned to the exact commit, required checks named),
 `drift` (live matches repo), `report` (QA-lead verdict: what broke,
 severity, next action), nightly health. The agent skill in

@@ -56,3 +56,14 @@ A seeded-regression PR was opened on this repository. CI failed on
 both flag settings and the gate refused the merge, naming each failed
 check. The PR was closed unmerged. A green PR merged through
 `merge-gate --execute`, pinned to the gated head commit.
+
+## Writing enforcement proof (15 December 2026)
+
+Seeded violation: a letter text file holding the banned character in
+prose. `writing-scan` refused it, exit 1, naming file and line:
+`docs/letter.txt:1`. Seeded code-only occurrence: the same character
+in a Python string literal and in a markdown code fence. Scan passed,
+exit 0, count zero. Test suite: 82 tests green, including 10 new
+writing-scan tests written test-first and 23 separate-reviewer edge
+tests (nested dirs, HTML script/pre/code exemption, symlink escape,
+binary files, custom patterns, line numbers).

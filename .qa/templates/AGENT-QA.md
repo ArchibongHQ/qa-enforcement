@@ -45,3 +45,13 @@ writes it. They exist so regressions cannot reach the main branch quietly.
   non-blocking. Never retry-until-green.
 - Prefer property-based tests where a rule can be stated; treat
   coverage percentage as a weak, gameable signal.
+
+## Writing enforcement
+
+- Prose surfaces (README, docs, markdown, text, HTML copy, templates,
+  letters) must pass `python3 .qa/qa_enforcement.py writing-scan`.
+  It refuses banned patterns (default: the em dash character) with
+  file and line. Code, code blocks, string literals where needed,
+  and test fixtures for the gate itself are exempt.
+- Configure patterns, paths, and exclusions in qa.toml [writing].
+  Changing that config is a gate change and needs a named reason.

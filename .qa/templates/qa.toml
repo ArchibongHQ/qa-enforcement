@@ -14,3 +14,13 @@ names = []
 # Paths (files or directories, relative to the repo root) that must match
 # the live deployment byte for byte. Checked by `qa_enforcement.py drift`.
 paths = ["src"]
+
+[writing]
+# Banned patterns in prose surfaces only (README, docs, markdown, text,
+# HTML copy, templates, letters). Code, code blocks and test fixtures
+# are exempt. Patterns are regular expressions. Default bans the em
+# dash character, named by code point. Edit or disable to taste.
+enabled = true
+banned_patterns = ["\\u2014"]
+paths = []
+exclude = []

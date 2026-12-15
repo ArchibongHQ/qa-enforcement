@@ -20,6 +20,8 @@ does not apply.
 - [ ] 5. The code-to-test map is current (`qa-test-map.json`) and the
       affected tests for the changed files were run.
 - [ ] 6. The suite passes with all feature flags off and with all of them on.
+- [ ] 8. Writing-scan passes: no banned pattern in prose surfaces
+      (README, docs, text, HTML copy). Code is exempt.
 - [ ] 7. No test was deleted, skipped, or weakened to get green, or the
       reason is named below.
 

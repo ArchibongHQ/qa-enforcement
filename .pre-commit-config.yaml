@@ -21,3 +21,9 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: qa-writing-scan
+        name: Refuse banned patterns in prose (code exempt)
+        entry: python3 .qa/qa_enforcement.py writing-scan --root .
+        language: system
+        pass_filenames: false
+        always_run: true
