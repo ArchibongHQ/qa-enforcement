@@ -38,7 +38,10 @@ did not run.
 9. **Gate.** Merge only through `merge-gate --execute`: CI green on
    the exact head commit, both flag settings. One road in: merged PR
    only, no live edits; `drift` proves live matches repo.
-10. **Report like a QA lead.** `report`: verdict (ship / do not
+10. **Writing.** `writing-scan` on prose surfaces: banned patterns
+    refused with file and line, code exempt. A writing finding
+    blocks ship in the report, same as a failing test.
+11. **Report like a QA lead.** `report`: verdict (ship / do not
     ship), what broke, since when, whose change, severity, next
     action. Plain language, exact counts.
 
