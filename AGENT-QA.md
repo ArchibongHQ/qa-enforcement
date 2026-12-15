@@ -17,7 +17,7 @@ writes it. They exist so regressions cannot reach the main branch quietly.
 
 1. Test-first: write the test, watch it fail, then write the code.
    A bug fix starts with a failing test that reproduces the bug.
-2. A separate reviewer — not the author — proposes and writes additional
+2. A separate reviewer (not the author) proposes and writes additional
    tests. Nobody is the only reviewer of their own code.
 3. Unit tests are the bulk; integration tests cover the seams; sites get
    Playwright end-to-end tests for core flows.

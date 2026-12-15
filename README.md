@@ -17,12 +17,12 @@ of mechanical rules that hold no matter who or what wrote the change:
 - **Merge only on green, without branch protection.** Branch protection is
   a paid feature on private repositories, so the merge gate does the job
   instead: it refuses to merge unless CI checks passed on the pull
-  request's exact head commit — not an older commit, not a pending run.
+  request's exact head commit, not an older commit, not a pending run.
 - **The suite runs on every push and pull request**, twice: once with all
   feature flags off, once with all of them on (the flag matrix), so a flag
   cannot hide a broken code path.
-- **A nightly full run** catches breakage that no push triggered — a
-  dependency, a date, an external service — and fails loudly.
+- **A nightly full run** catches breakage that no push triggered, such as a
+  dependency, a date or an external service, and fails loudly.
 - **Test-first TDD.** New behaviour gets a test before the code. A bug fix
   starts with a failing test that reproduces the bug; only then the fix.
 - **A separate reviewer writes tests.** The author never reviews only their
@@ -34,8 +34,8 @@ of mechanical rules that hold no matter who or what wrote the change:
   merge. The code-to-test map (`qa-test-map.json`) says which tests a
   changed file affects.
 - **Never weaken tests to get green.** Deleting, skipping, xfailing or
-  loosening a test requires a named reason in the pull request body —
-  `Test-change-reason: <why>` — and CI refuses the change without one.
+  loosening a test requires a named reason in the pull request body,
+  `Test-change-reason: <why>`, and CI refuses the change without one.
 - **Live must match the repo.** A drift check compares the deployed copy
   against the repository, file hash by file hash, so "merged" and "live"
   cannot silently disagree.
@@ -96,7 +96,7 @@ fails, and `2` on usage or I/O errors.
 | `drift --live DIR --repo .` | Compare the `[drift]` paths in `qa.toml` between the live copy and the repo by content hash; exit 1 on differing, missing or extra files. |
 | `test-map [--root .]` | Write `qa-test-map.json`: which test files import or are named for which source modules (Python AST import scan, filename-convention fallback). |
 | `affected --changed FILE...` | List tests impacted by the changed files. A changed test affects itself; an unmapped file conservatively affects every test. |
-| `weaken-scan [--diff-file F \| --base REF] [--message TEXT]` | Fail if a diff deletes a test file, removes a test or assertion, loosens an assertion, or adds a skip/xfail marker — unless the PR body or commit message contains `Test-change-reason: <why>`. |
+| `weaken-scan [--diff-file F \| --base REF] [--message TEXT]` | Fail if a diff deletes a test file, removes a test or assertion, loosens an assertion, or adds a skip/xfail marker, unless the PR body or commit message contains `Test-change-reason: <why>`. |
 
 ## Configuration
 

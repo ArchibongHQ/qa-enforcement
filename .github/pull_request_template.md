@@ -15,12 +15,12 @@ does not apply.
       their own code.
 - [ ] 3. Test mix: unit tests are the bulk, integration tests cover the
       seams, and sites have Playwright end-to-end tests for core flows.
-- [ ] 4. The full suite ran after this change — or, if the suite is slow,
+- [ ] 4. The full suite ran after this change; or, if the suite is slow,
       the impact-selected tests ran now and the full suite runs before merge.
 - [ ] 5. The code-to-test map is current (`qa-test-map.json`) and the
       affected tests for the changed files were run.
 - [ ] 6. The suite passes with all feature flags off and with all of them on.
-- [ ] 7. No test was deleted, skipped, or weakened to get green — or the
+- [ ] 7. No test was deleted, skipped, or weakened to get green, or the
       reason is named below.
 
 ## Test changes
